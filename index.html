@@ -10,6 +10,9 @@
 <meta property="og:image" content="og.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#ff3d8b">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light only">
+<meta name="darkreader-lock">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff3d8b' d='M16 28S3 20 3 11a6.5 6.5 0 0 1 13-1 6.5 6.5 0 0 1 13 1c0 9-13 17-13 17z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,20 +24,21 @@
    COLOUR rosa chicle de fondo a sangre, amarillo mantequilla de apoyo, tinta casi negra, blanco de sticker
    TYPE   Bagel Fat One para títulos, Anton para el meme, Figtree para todo lo demás
    LAYOUT una sola columna centrada de ~520px; stickers chicos en los bordes; en teléfono todo en una pantalla */
-:root{color-scheme:light dark;
-  --bg:light-dark(#ff3d8b,#2a0b1d);
-  --bg2:light-dark(#ff6aa7,#3b1029);
-  --paper:light-dark(#fff,#fff4f8);
+:root{color-scheme:only light;
+  --bg:#ff3d8b;
+  --bg2:#ff6aa7;
+  --paper:#fff;
   --ink:#1c0912;
-  --on:light-dark(#fff,#ffe9f2);
+  --on:#fff;
   --sun:#ffe45c;
   --pink:#ff3d8b;
   --deep:#c4115c;
   --ok:#11845b;
 }
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme]{color-scheme:only light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--on);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 body{background-image:radial-gradient(var(--bg2) 2px,transparent 2.5px);background-size:26px 26px}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
@@ -66,7 +70,8 @@ h2{font-size:clamp(28px,7vw,40px)}
 .btn:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
 .yes{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #c9a600;transform-origin:50% 100%;position:relative;z-index:3}
 .yes:active{box-shadow:0 2px 0 #c9a600}
-.no{background:var(--paper);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.18);position:relative;z-index:4;transform-origin:50% 50%}
+.nozone{position:relative;width:100%;height:170px}
+.no{background:var(--paper);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.18);position:absolute;left:0;top:0;z-index:4;transform-origin:50% 50%;transition:transform .38s cubic-bezier(.2,1.4,.4,1)}
 .no[data-gone]{opacity:.85}
 .hint{font-size:14px;margin:0;opacity:.85;min-height:21px}
 
@@ -150,8 +155,8 @@ textarea:focus-visible{outline:3px solid var(--sun)}
       </figure>
       <div class="ask">
         <button class="btn yes" id="yes" type="button">Sí</button>
-        <button class="btn no" id="no" type="button">No</button>
         <p class="hint" id="hint" aria-live="polite"></p>
+        <div class="nozone" id="nozone"><button class="btn no" id="no" type="button">No</button></div>
       </div>
     </section>
 
@@ -250,9 +255,12 @@ const NOES = [
   ["triste","Gato triste sobre un teclado","Voy a llorar","en el teclado"],
   ["juzga","Gato mirando con cara de juicio","Te estoy","juzgando"],
   ["ojotes","Gato con ojos enormes","Ese botón","ya casi no existe"],
+  ["teclado","Gatito sobre un teclado","Googleando:","cómo superar un no"],
+  ["panza","Gato acostado panza arriba","Me tiré al piso","del drama"],
+  ["flores","Gato junto a un ramo de flores","Hasta te traje","flores"],
   ["bub","Gatita sacando la lengua","Ya sólo","queda el sí"]
 ];
-const HINTS = ["","Respuesta incorrecta, intenta de nuevo","El botón de sí se ve muy bien hoy","Hmm","Sigo aquí","Te ves más bonita cuando dices que sí","Casi casi","Último aviso de los gatos","El sí ya no cabe en la pantalla"];
+const HINTS = ["","Respuesta incorrecta, intenta de nuevo","El botón de sí se ve muy bien hoy","Hmm","Sigo aquí","Te ves más bonita cuando dices que sí","Casi casi","Ese botón cada vez corre más","¿Lo atrapas?","Los gatos no se rinden","Último aviso de los gatos","El sí ya no cabe en la pantalla"];
 
 const PLANS = [
   {id:"bailar",name:"Salir a bailar",tx:"Tú pones los pasos, yo pongo las ganas (y algún pisotón).",img:"baila2"},
@@ -281,7 +289,25 @@ function show(n){
 }
 
 // --- sí / no ---
-const yes=$("yes"), no=$("no");
+const yes=$("yes"), no=$("no"), zone=$("nozone");
+let nx=null, ny=null, nsCur=1;
+function placeNo(s, jump){
+  nsCur = s;
+  const W = zone.clientWidth, H = zone.clientHeight;
+  const bw = no.offsetWidth*s, bh = no.offsetHeight*s, m = 6;
+  const minX = bw/2+m, maxX = Math.max(minX, W-bw/2-m), minY = bh/2+m, maxY = Math.max(minY, H-bh/2-m);
+  if(nx===null || !jump){ nx = nx===null ? W/2 : Math.min(Math.max(nx,minX),maxX); ny = ny===null ? minY+4 : Math.min(Math.max(ny,minY),maxY); }
+  else {
+    let x, y, tries=0;
+    do { x = minX+Math.random()*(maxX-minX); y = minY+Math.random()*(maxY-minY); tries++; }
+    while(Math.hypot(x-nx,y-ny) < Math.min(110,(maxX-minX)/2) && tries<20);
+    nx=x; ny=y;
+  }
+  no.style.transform = `translate(${nx-no.offsetWidth/2}px,${ny-no.offsetHeight/2}px) scale(${s})`;
+}
+placeNo(1,false);
+new ResizeObserver(()=>placeNo(nsCur,false)).observe(zone);
+try{document.fonts.ready.then(()=>placeNo(nsCur,false))}catch(e){}
 no.addEventListener("click",()=>{
   st.no++;
   const k = Math.min(st.no, NOES.length) - 1;
@@ -290,10 +316,10 @@ no.addEventListener("click",()=>{
   // todo arriba: el sí crece desde abajo y taparía el texto inferior
   $("mTop").textContent = t+" "+b; $("mBot").textContent = "";
   $("hint").textContent = HINTS[Math.min(st.no, HINTS.length-1)];
-  const ys = Math.min(1 + st.no*0.32, 3.4);
-  const ns = Math.max(1 - st.no*0.12, 0.12);
+  const ys = Math.min(1 + st.no*0.22, 3.4, (innerWidth-20)/yes.offsetWidth);
+  const ns = Math.max(1 - st.no*0.075, 0.18);
   yes.style.transform = "scale("+ys+")";
-  no.style.transform = "scale("+ns+")";
+  placeNo(ns, true);
   if(ns<=0.12) no.dataset.gone="";
   try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
 });
