@@ -62,7 +62,7 @@ h2{font-size:clamp(28px,7vw,40px)}
 
 /* sí / no */
 .ask{position:relative;width:100%;display:grid;justify-items:center;gap:14px;padding-top:6px}
-.btn{border:0;border-radius:999px;padding:14px 34px;min-width:132px;min-height:52px;font-weight:800;font-size:20px;transition:transform .32s cubic-bezier(.2,1.5,.4,1),box-shadow .2s,background .2s}
+.btn{border:0;border-radius:999px;padding:14px 30px;min-width:132px;max-width:100%;min-height:52px;font-weight:800;font-size:20px;transition:transform .32s cubic-bezier(.2,1.5,.4,1),box-shadow .2s,background .2s}
 .btn:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
 .yes{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #c9a600;transform-origin:50% 100%;position:relative;z-index:3}
 .yes:active{box-shadow:0 2px 0 #c9a600}
@@ -330,6 +330,7 @@ $("send").addEventListener("click", async ()=>{
   const btn=$("send"); if(btn.disabled) return;
   btn.disabled=true; btn.innerHTML='<span class="spin" aria-hidden="true"></span>Mandando…';
   const nota = $("nota").value.trim();
+  let tk;
   const now = new Date();
   const data = {
     _subject: "Fer dijo que SÍ: "+st.plan.name+", "+st.day,
@@ -343,9 +344,12 @@ $("send").addEventListener("click", async ()=>{
     "Contestado": now.toLocaleString("es-MX",{dateStyle:"full",timeStyle:"short"})
   };
   try{
-    const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(),15000);
+    // el servicio de correo a veces tarda más de un minuto: esperamos hasta 3 min con mensajes
+    const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(),180000);
+    const msgs=["Los gatos llevan tu respuesta…","Van caminando despacito…","Ya casi llegan, no cierres la página…"];
+    let mi=0; tk=setInterval(()=>{btn.innerHTML='<span class="spin" aria-hidden="true"></span>'+msgs[Math.min(mi++,msgs.length-1)]},7000);
     const r = await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data),signal:ctl.signal});
-    clearTimeout(tm);
+    clearTimeout(tm); clearInterval(tk);
     const j = await r.json().catch(()=>({}));
     if(!r.ok || String(j.success)==="false") throw new Error(j.message||("HTTP "+r.status));
     st.sent = true;
@@ -354,6 +358,7 @@ $("send").addEventListener("click", async ()=>{
     $("doneTx").textContent = st.plan.name+" el "+st.day+". Te escribo para afinar detalles.";
     confetti(); show(5);
   }catch(e){
+    clearInterval(tk);
     $("err").textContent = "No se pudo mandar (¿se fue el internet?). Dale otra vez en un ratito; si sigue fallando, tómale captura al boleto y mándamela.";
     $("err").hidden = false;
     btn.disabled=false; btn.textContent="Intentar de nuevo";
