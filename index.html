@@ -206,6 +206,7 @@ textarea:focus-visible{outline:3px solid var(--sun)}
       <div class="nav">
         <button class="btn back" data-back="3" type="button">Cambiar algo</button>
         <button class="btn go" id="send" type="button">Confirmar cita</button>
+        <button class="btn back" id="copy" type="button" hidden>Copiar mi respuesta</button>
       </div>
     </section>
 
@@ -226,8 +227,19 @@ textarea:focus-visible{outline:3px solid var(--sun)}
 
 <script>
 {
-// A dónde llegan las respuestas (FormSubmit reenvía al correo).
-const ENDPOINT = "https://formsubmit.co/ajax/malocoding@gmail.com";
+// A dónde llegan las respuestas: Web3Forms primero (rápido); FormSubmit de respaldo.
+const W3F_KEY = "__W3F_KEY__";
+const W3F = "https://api.web3forms.com/submit";
+const FSUB = "https://formsubmit.co/ajax/malocoding@gmail.com";
+async function post(url, body, ms){
+  const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), ms);
+  try{
+    const r = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body),signal:ctl.signal});
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok || String(j.success)==="false") throw new Error(j.message||("HTTP "+r.status));
+    return true;
+  } finally { clearTimeout(tm); }
+}
 
 const NOES = [
   ["llora","Gato blanco con ojos llorosos","¿Estás","segura?"],
@@ -344,14 +356,14 @@ $("send").addEventListener("click", async ()=>{
     "Contestado": now.toLocaleString("es-MX",{dateStyle:"full",timeStyle:"short"})
   };
   try{
-    // el servicio de correo a veces tarda más de un minuto: esperamos hasta 3 min con mensajes
-    const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(),180000);
     const msgs=["Los gatos llevan tu respuesta…","Van caminando despacito…","Ya casi llegan, no cierres la página…"];
-    let mi=0; tk=setInterval(()=>{btn.innerHTML='<span class="spin" aria-hidden="true"></span>'+msgs[Math.min(mi++,msgs.length-1)]},7000);
-    const r = await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data),signal:ctl.signal});
-    clearTimeout(tm); clearInterval(tk);
-    const j = await r.json().catch(()=>({}));
-    if(!r.ok || String(j.success)==="false") throw new Error(j.message||("HTTP "+r.status));
+    let mi=0; tk=setInterval(()=>{btn.innerHTML='<span class="spin" aria-hidden="true"></span>'+msgs[Math.min(mi++,msgs.length-1)]},6000);
+    let ok=false;
+    if(!W3F_KEY.startsWith("__")){
+      try{ ok = await post(W3F, Object.assign({access_key:W3F_KEY, subject:data._subject, from_name:"Invitación de gatos"}, Object.fromEntries(Object.entries(data).filter(([k])=>k[0]!=="_"))), 25000); }catch(e){}
+    }
+    if(!ok){ ok = await post(FSUB, data, 150000); }
+    clearInterval(tk);
     st.sent = true;
     try{localStorage.setItem("fer-cita",JSON.stringify(data))}catch(e){}
     $("doneCap").textContent = st.day.split(" de ")[0];
@@ -359,10 +371,17 @@ $("send").addEventListener("click", async ()=>{
     confetti(); show(5);
   }catch(e){
     clearInterval(tk);
-    $("err").textContent = "No se pudo mandar (¿se fue el internet?). Dale otra vez en un ratito; si sigue fallando, tómale captura al boleto y mándamela.";
+    $("err").textContent = "No se pudo mandar (¿se fue el internet?). Dale otra vez en un ratito, o copia tu respuesta y mándamela por mensaje.";
+    $("copy").hidden = false;
     $("err").hidden = false;
     btn.disabled=false; btn.textContent="Intentar de nuevo";
   }
+});
+
+$("copy").addEventListener("click", async ()=>{
+  const t = "¡Sí! Plan: "+st.plan.name+". Día: "+st.day+"."+($("nota").value.trim()?" Nota: "+$("nota").value.trim():"");
+  try{ await navigator.clipboard.writeText(t); $("copy").textContent="Copiado, pégamelo en el chat"; }
+  catch(e){ $("err").textContent = "Mándame esto: "+t; }
 });
 
 // --- confeti de corazones y huellitas ---
