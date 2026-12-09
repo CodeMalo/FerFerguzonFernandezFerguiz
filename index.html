@@ -341,6 +341,7 @@ document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",(
 $("send").addEventListener("click", async ()=>{
   const btn=$("send"); if(btn.disabled) return;
   btn.disabled=true; btn.innerHTML='<span class="spin" aria-hidden="true"></span>Mandando…';
+  $("err").hidden = true;
   const nota = $("nota").value.trim();
   let tk;
   const now = new Date();
