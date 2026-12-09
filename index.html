@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fer, una pregunta</title>
+<meta name="description" content="Tengo una pregunta importante. Hay gatos involucrados.">
+<meta property="og:title" content="Fer, tengo una pregunta">
+<meta property="og:description" content="Es importante. Hay gatos involucrados.">
+<meta property="og:image" content="og.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ff3d8b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff3d8b' d='M16 28S3 20 3 11a6.5 6.5 0 0 1 13-1 6.5 6.5 0 0 1 13 1c0 9-13 17-13 17z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bagel+Fat+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: tierno y chistoso, una invitación hecha a mano, no una landing
+   IDEA   una libreta rosa forrada de stickers de memes de gatos; cada respuesta despega el siguiente
+   PICTURE el meme grande (foto real + letras Anton con contorno) que cambia con cada "no"
+   COLOUR rosa chicle de fondo a sangre, amarillo mantequilla de apoyo, tinta casi negra, blanco de sticker
+   TYPE   Bagel Fat One para títulos, Anton para el meme, Figtree para todo lo demás
+   LAYOUT una sola columna centrada de ~520px; stickers chicos en los bordes; en teléfono todo en una pantalla */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ff3d8b,#2a0b1d);
+  --bg2:light-dark(#ff6aa7,#3b1029);
+  --paper:light-dark(#fff,#fff4f8);
+  --ink:#1c0912;
+  --on:light-dark(#fff,#ffe9f2);
+  --sun:#ffe45c;
+  --pink:#ff3d8b;
+  --deep:#c4115c;
+  --ok:#11845b;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{background-image:radial-gradient(var(--bg2) 2px,transparent 2.5px);background-size:26px 26px}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+img{max-width:100%;display:block}
+.wrap{min-height:100%;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));position:relative;isolation:isolate}
+.col{width:min(520px,100%);display:grid;gap:18px;justify-items:center;text-align:center}
+.step{display:none;width:100%}
+.step.on{display:grid;gap:18px;justify-items:center;animation:pop .42s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+h1,h2{font-family:"Bagel Fat One",Figtree,sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance;color:var(--on)}
+h1{font-size:clamp(34px,8.5vw,50px)}
+h2{font-size:clamp(28px,7vw,40px)}
+.sub{margin:0;max-width:34ch;color:var(--on);opacity:.92}
+.paws{display:flex;gap:8px;align-items:center;justify-content:center}
+.paws i{width:30px;height:8px;border-radius:9px;background:color-mix(in srgb,var(--on) 35%,transparent);transition:background .3s,width .3s}
+.paws i.on{background:var(--sun);width:44px}
+
+/* el meme */
+.meme{position:relative;width:min(100%,380px);background:var(--paper);padding:10px 10px 12px;border-radius:14px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 14px 30px -12px rgba(60,0,30,.55);transform:rotate(-1.5deg)}
+.meme .ph{position:relative;aspect-ratio:1/1;overflow:hidden;border-radius:8px;background:#222}
+.meme img{width:100%;height:100%;object-fit:cover}
+.cap{position:absolute;left:8px;right:8px;margin:0;font-family:Anton,Impact,sans-serif;font-size:clamp(24px,7vw,34px);line-height:1.04;text-transform:uppercase;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:0 2px 0 #000;text-wrap:balance;letter-spacing:.01em}
+.cap.t{top:8px}.cap.b{bottom:10px}
+.tape{position:absolute;top:-12px;left:50%;width:96px;height:26px;margin-left:-48px;background:color-mix(in srgb,var(--sun) 80%,transparent);transform:rotate(3deg);border-radius:3px}
+
+/* sí / no */
+.ask{position:relative;width:100%;display:grid;justify-items:center;gap:14px;padding-top:6px}
+.btn{border:0;border-radius:999px;padding:14px 34px;min-width:132px;min-height:52px;font-weight:800;font-size:20px;transition:transform .32s cubic-bezier(.2,1.5,.4,1),box-shadow .2s,background .2s}
+.btn:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+.yes{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #c9a600;transform-origin:50% 100%;position:relative;z-index:3}
+.yes:active{box-shadow:0 2px 0 #c9a600}
+.no{background:var(--paper);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.18);position:relative;z-index:4;transform-origin:50% 50%}
+.no[data-gone]{opacity:.85}
+.hint{font-size:14px;margin:0;opacity:.85;min-height:21px}
+
+/* opciones */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.card{position:relative;border:0;padding:8px 8px 12px;background:var(--paper);color:var(--ink);border-radius:14px;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform .25s cubic-bezier(.2,1.5,.4,1),box-shadow .2s;display:grid;gap:8px;align-content:start}
+.card:nth-child(odd){transform:rotate(-1deg)}.card:nth-child(even){transform:rotate(1.2deg)}
+.card:hover{transform:rotate(0) translateY(-2px)}
+.card:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.card b{font-size:18px;line-height:1.15;padding:0 4px}
+.card span{font-size:14px;line-height:1.35;padding:0 4px;color:#5b3346}
+.card[aria-pressed=true]{transform:rotate(0) scale(1.02);box-shadow:0 0 0 4px var(--sun),0 8px 0 rgba(0,0,0,.15)}
+.card[aria-pressed=true]::after{content:"";position:absolute;top:-10px;right:-8px;width:38px;height:38px;border-radius:50%;background:var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c0912' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/22px no-repeat;box-shadow:0 3px 0 #c9a600}
+
+.days{display:grid;gap:14px;width:100%}
+.wk{background:color-mix(in srgb,var(--paper) 14%,transparent);border-radius:16px;padding:12px;display:grid;gap:10px;text-align:left}
+.wk p{margin:0 4px;font-weight:800;font-size:15px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.day{border:0;background:var(--paper);color:var(--ink);border-radius:14px;padding:10px 6px;min-height:84px;display:grid;place-items:center;gap:0;box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform .25s cubic-bezier(.2,1.5,.4,1),background .2s}
+.day small{font-size:14px;font-weight:600;color:#7a4a60}
+.day strong{font-family:"Bagel Fat One",sans-serif;font-weight:400;font-size:34px;line-height:1}
+.day[aria-pressed=true]{background:var(--sun);transform:translateY(-3px) rotate(-2deg);box-shadow:0 6px 0 #c9a600}
+.day:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+label.lab{font-weight:800;font-size:15px;justify-self:start}
+textarea{width:100%;font:16px/1.45 Figtree,sans-serif;border:0;border-radius:14px;padding:12px 14px;min-height:84px;resize:vertical;background:var(--paper);color:var(--ink)}
+textarea:focus-visible{outline:3px solid var(--sun)}
+.field{display:grid;gap:6px;width:100%}
+
+.nav{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}
+.go{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #c9a600}
+.go[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.back{background:transparent;color:var(--on);border:2px solid color-mix(in srgb,var(--on) 55%,transparent);box-shadow:none;font-size:17px;padding:10px 22px;min-height:48px}
+
+.duo{display:flex;gap:4px;justify-content:center}
+.duo img{width:84px;aspect-ratio:1;object-fit:cover;border:5px solid #fff;border-radius:12px;box-shadow:0 8px 16px -8px rgba(60,0,30,.6)}
+.duo img:first-child{transform:rotate(-7deg)}.duo img:last-child{transform:rotate(6deg) translateY(4px)}
+/* boleto */
+.ticket{width:100%;background:var(--paper);color:var(--ink);border-radius:18px;display:grid;grid-template-columns:112px minmax(0,1fr);overflow:hidden;box-shadow:0 14px 30px -12px rgba(60,0,30,.55);text-align:left;position:relative}
+.ticket img{width:100%;height:100%;object-fit:cover;min-height:150px}
+.ticket .tx{padding:14px 16px;display:grid;gap:4px;border-left:3px dashed #f3b9cf}
+.ticket .k{font-size:13px;color:#7a4a60;font-weight:600;margin:0}
+.ticket .v{font-weight:800;font-size:18px;margin:0 0 4px;line-height:1.2;overflow-wrap:anywhere}
+.err{background:var(--paper);color:#a3123f;border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px;margin:0;width:100%}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* stickers de la orilla */
+.stk{position:fixed;z-index:-1;width:clamp(74px,11vw,132px);padding:5px;background:#fff;border-radius:10px;box-shadow:0 8px 18px -8px rgba(60,0,30,.6);pointer-events:none}
+.stk img{border-radius:6px;aspect-ratio:1;object-fit:cover}
+@media(max-width:820px){.stk{display:none}}
+
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-30px;width:16px;height:14px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(max-width:380px){.grid{gap:10px}.card b{font-size:16px}.card span{font-size:13px}.ticket{grid-template-columns:88px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stk" style="left:3vw;top:8vh;transform:rotate(-8deg)"><img src="gatos/corazon.webp" alt=""></div>
+  <div class="stk" style="left:6vw;bottom:10vh;transform:rotate(6deg)"><img src="gatos/teclado.webp" alt=""></div>
+  <div class="stk" style="right:4vw;top:12vh;transform:rotate(7deg)"><img src="gatos/flores.webp" alt=""></div>
+  <div class="stk" style="right:7vw;bottom:8vh;transform:rotate(-5deg)"><img src="gatos/corazon2.webp" alt=""></div>
+  <div class="stk" style="left:15vw;top:44vh;transform:rotate(4deg)"><img src="gatos/ojotes.webp" alt=""></div>
+  <div class="stk" style="right:16vw;top:46vh;transform:rotate(-7deg)"><img src="gatos/shock.webp" alt=""></div>
+
+  <main class="col">
+    <div class="paws" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+
+    <!-- 1. la pregunta -->
+    <section class="step on" id="s1" aria-labelledby="t1">
+      <h1 id="t1">Fer, tengo una pregunta</h1>
+      <figure class="meme" style="margin:0">
+        <span class="tape"></span>
+        <div class="ph"><img id="mImg" src="gatos/ruego.webp" alt="Gatito con las patitas juntas, rogando" width="640" height="638"></div>
+        <p class="cap t" id="mTop">¿Sales</p>
+        <p class="cap b" id="mBot">conmigo?</p>
+      </figure>
+      <div class="ask">
+        <button class="btn yes" id="yes" type="button">Sí</button>
+        <button class="btn no" id="no" type="button">No</button>
+        <p class="hint" id="hint" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 2. el plan -->
+    <section class="step" id="s2" aria-labelledby="t2">
+      <figure class="meme" style="margin:0;width:min(100%,300px)">
+        <span class="tape"></span>
+        <div class="ph"><img src="gatos/baila.webp" alt="Gato blanco bailando" width="420" height="420"></div>
+        <p class="cap t">Sabía que</p>
+        <p class="cap b">dirías que sí</p>
+      </figure>
+      <h2 id="t2">¿Qué se te antoja?</h2>
+      <p class="sub">Escoge uno. Todos incluyen mi mejor plática.</p>
+      <div class="grid" id="plans" role="group" aria-label="Planes"></div>
+      <div class="nav"><button class="btn go" id="toDays" type="button" disabled>Ese mero</button></div>
+    </section>
+
+    <!-- 3. el día -->
+    <section class="step" id="s3" aria-labelledby="t3">
+      <div class="duo" aria-hidden="true"><img src="gatos/corazon.webp" alt=""><img src="gatos/corazon2.webp" alt=""></div>
+      <h2 id="t3">¿Qué día te late?</h2>
+      <p class="sub" id="planEcho"></p>
+      <div class="days" id="days"></div>
+      <div class="field">
+        <label class="lab" for="nota">¿Algo que deba saber? (opcional)</label>
+        <textarea id="nota" maxlength="500" placeholder="Hora que te acomoda, antojos, si odias las montañas rusas…"></textarea>
+      </div>
+      <div class="nav">
+        <button class="btn back" data-back="2" type="button">Cambiar plan</button>
+        <button class="btn go" id="toSend" type="button" disabled>Listo</button>
+      </div>
+    </section>
+
+    <!-- 4. confirmar -->
+    <section class="step" id="s4" aria-labelledby="t4">
+      <figure class="meme" style="margin:0;width:min(100%,260px)">
+        <span class="tape"></span>
+        <div class="ph"><img src="gatos/porfa.webp" alt="Gatito juntando las patitas" width="420" height="420"></div>
+        <p class="cap t">¿Confirmamos?</p>
+      </figure>
+      <h2 id="t4">Tu boleto</h2>
+      <div class="ticket">
+        <img id="tkImg" src="gatos/pareja.webp" alt="">
+        <div class="tx">
+          <p class="k">Admite</p><p class="v">Fer + yo</p>
+          <p class="k">Plan</p><p class="v" id="tkPlan"></p>
+          <p class="k">Día</p><p class="v" id="tkDay"></p>
+          <p class="k" id="tkNk" hidden>Nota</p><p class="v" id="tkNote" hidden style="font-weight:600;font-size:16px"></p>
+        </div>
+      </div>
+      <p class="err" id="err" role="alert" hidden></p>
+      <div class="nav">
+        <button class="btn back" data-back="3" type="button">Cambiar algo</button>
+        <button class="btn go" id="send" type="button">Confirmar cita</button>
+      </div>
+    </section>
+
+    <!-- 5. hecho -->
+    <section class="step" id="s5" aria-labelledby="t5">
+      <figure class="meme" style="margin:0">
+        <span class="tape"></span>
+        <div class="ph"><img src="gatos/pareja.webp" alt="Dos gatos juntos con manchas en forma de corazón" width="640" height="732"></div>
+        <p class="cap t">Es una cita</p>
+        <p class="cap b" id="doneCap"></p>
+      </figure>
+      <h2 id="t5">Ya me llegó tu respuesta</h2>
+      <p class="sub" id="doneTx"></p>
+    </section>
+  </main>
+</div>
+<div class="confetti" id="conf" aria-hidden="true"></div>
+
+<script>
+{
+// A dónde llegan las respuestas (FormSubmit reenvía al correo).
+const ENDPOINT = "https://formsubmit.co/ajax/malocoding@gmail.com";
+
+const NOES = [
+  ["llora","Gato blanco con ojos llorosos","¿Estás","segura?"],
+  ["shock","Gato con cara de sorpresa","¿Cómo","que no?"],
+  ["manos","Gato con unas manos tapándole la cabeza","Piénsalo","con calma"],
+  ["nariz","Gato con la nariz pegada a la cámara","Acércate y","dilo otra vez"],
+  ["espacio","Gato gritando en el espacio","Mi universo","colapsando"],
+  ["triste","Gato triste sobre un teclado","Voy a llorar","en el teclado"],
+  ["juzga","Gato mirando con cara de juicio","Te estoy","juzgando"],
+  ["ojotes","Gato con ojos enormes","Ese botón","ya casi no existe"],
+  ["bub","Gatita sacando la lengua","Ya sólo","queda el sí"]
+];
+const HINTS = ["","Respuesta incorrecta, intenta de nuevo","El botón de sí se ve muy bien hoy","Hmm","Sigo aquí","Te ves más bonita cuando dices que sí","Casi casi","Último aviso de los gatos","El sí ya no cabe en la pantalla"];
+
+const PLANS = [
+  {id:"bailar",name:"Salir a bailar",tx:"Tú pones los pasos, yo pongo las ganas (y algún pisotón).",img:"baila2"},
+  {id:"lagunilla",name:"La Lagunilla",tx:"A gastarnos tu aguinaldo en chácharas que no necesitamos.",img:"caja"},
+  {id:"teatro",name:"Ir al teatro",tx:"Butaca, función y drama del bueno.",img:"bub"},
+  {id:"museo",name:"Un museo",tx:"Ver arte con cara de crítico experto.",img:"juzga"},
+  {id:"cafe",name:"Un café y un libro",tx:"Plan tranquilo: café rico y librería.",img:"abrazo"},
+  {id:"sixflags",name:"Six Flags",tx:"Gritar en la montaña rusa como este gato.",img:"grito"}
+];
+const DAYS = [
+  {g:"Este fin",d:[["vie",11],["sáb",12],["dom",13]]},
+  {g:"El siguiente",d:[["vie",18],["sáb",19],["dom",20]]}
+];
+const LONG = {vie:"viernes",sáb:"sábado",dom:"domingo"};
+
+const $ = id => document.getElementById(id);
+const st = {no:0, plan:null, day:null, sent:false};
+const paws = [...document.querySelectorAll(".paws i")];
+
+function show(n){
+  document.querySelectorAll(".step").forEach(s=>s.classList.toggle("on", s.id==="s"+n));
+  paws.forEach((p,i)=>p.classList.toggle("on", i < Math.min(n,4)));
+  window.scrollTo({top:0,behavior:"smooth"});
+  const h = document.querySelector("#s"+n+" h1, #s"+n+" h2");
+  if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
+}
+
+// --- sí / no ---
+const yes=$("yes"), no=$("no");
+no.addEventListener("click",()=>{
+  st.no++;
+  const k = Math.min(st.no, NOES.length) - 1;
+  const [img,alt,t,b] = NOES[k];
+  $("mImg").src = "gatos/"+img+".webp"; $("mImg").alt = alt;
+  // todo arriba: el sí crece desde abajo y taparía el texto inferior
+  $("mTop").textContent = t+" "+b; $("mBot").textContent = "";
+  $("hint").textContent = HINTS[Math.min(st.no, HINTS.length-1)];
+  const ys = Math.min(1 + st.no*0.32, 3.4);
+  const ns = Math.max(1 - st.no*0.12, 0.12);
+  yes.style.transform = "scale("+ys+")";
+  no.style.transform = "scale("+ns+")";
+  if(ns<=0.12) no.dataset.gone="";
+  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+});
+yes.addEventListener("click",()=>{ confetti(); show(2); });
+
+// --- planes ---
+$("plans").innerHTML = PLANS.map(p=>
+  `<button class="card" type="button" aria-pressed="false" data-id="${p.id}">
+     <img src="gatos/${p.img}.webp" alt="" loading="lazy"><b>${p.name}</b><span>${p.tx}</span></button>`).join("");
+$("plans").addEventListener("click",e=>{
+  const c=e.target.closest(".card"); if(!c) return;
+  st.plan = PLANS.find(p=>p.id===c.dataset.id);
+  $("plans").querySelectorAll(".card").forEach(x=>x.setAttribute("aria-pressed", x===c));
+  $("toDays").disabled=false;
+});
+$("toDays").addEventListener("click",()=>{
+  $("planEcho").textContent = "Plan elegido: "+st.plan.name+". Todos caen en fin de semana.";
+  show(3);
+});
+
+// --- días ---
+$("days").innerHTML = DAYS.map(w=>
+  `<div class="wk"><p>${w.g}</p><div class="row" role="group" aria-label="${w.g}">${
+    w.d.map(([wd,n])=>`<button class="day" type="button" aria-pressed="false" data-d="${wd}|${n}"><small>${wd}</small><strong>${n}</strong><small>dic</small></button>`).join("")
+  }</div></div>`).join("");
+$("days").addEventListener("click",e=>{
+  const b=e.target.closest(".day"); if(!b) return;
+  const [wd,n]=b.dataset.d.split("|");
+  st.day = LONG[wd]+" "+n+" de diciembre";
+  $("days").querySelectorAll(".day").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  $("toSend").disabled=false;
+});
+$("toSend").addEventListener("click",()=>{
+  $("tkPlan").textContent = st.plan.name;
+  $("tkDay").textContent = st.day.charAt(0).toUpperCase()+st.day.slice(1);
+  $("tkImg").src = "gatos/"+st.plan.img+".webp";
+  const nt = $("nota").value.trim();
+  $("tkNote").textContent = nt; $("tkNote").hidden = $("tkNk").hidden = !nt;
+  $("err").hidden = true;
+  show(4);
+});
+document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>show(+b.dataset.back)));
+
+// --- enviar ---
+$("send").addEventListener("click", async ()=>{
+  const btn=$("send"); if(btn.disabled) return;
+  btn.disabled=true; btn.innerHTML='<span class="spin" aria-hidden="true"></span>Mandando…';
+  const nota = $("nota").value.trim();
+  const now = new Date();
+  const data = {
+    _subject: "Fer dijo que SÍ: "+st.plan.name+", "+st.day,
+    _template: "table",
+    _captcha: "false",
+    "Respuesta": "Sí",
+    "Plan": st.plan.name,
+    "Día": st.day,
+    "Nota": nota || "(sin nota)",
+    "Veces que picó No": String(st.no),
+    "Contestado": now.toLocaleString("es-MX",{dateStyle:"full",timeStyle:"short"})
+  };
+  try{
+    const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(),15000);
+    const r = await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data),signal:ctl.signal});
+    clearTimeout(tm);
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok || String(j.success)==="false") throw new Error(j.message||("HTTP "+r.status));
+    st.sent = true;
+    try{localStorage.setItem("fer-cita",JSON.stringify(data))}catch(e){}
+    $("doneCap").textContent = st.day.split(" de ")[0];
+    $("doneTx").textContent = st.plan.name+" el "+st.day+". Te escribo para afinar detalles.";
+    confetti(); show(5);
+  }catch(e){
+    $("err").textContent = "No se pudo mandar (¿se fue el internet?). Dale otra vez en un ratito; si sigue fallando, tómale captura al boleto y mándamela.";
+    $("err").hidden = false;
+    btn.disabled=false; btn.textContent="Intentar de nuevo";
+  }
+});
+
+// --- confeti de corazones y huellitas ---
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box=$("conf"), cols=["#ffe45c","#fff","#c4115c","#ff9ec4"];
+  const heart='<svg viewBox="0 0 32 32" width="100%" height="100%"><path fill="C" d="M16 28S3 20 3 11a6.5 6.5 0 0 1 13-1 6.5 6.5 0 0 1 13 1c0 9-13 17-13 17z"/></svg>';
+  let html="";
+  for(let i=0;i<46;i++){
+    const c=cols[i%cols.length], s=10+Math.random()*16;
+    html+=`<i style="left:${Math.random()*100}vw;width:${s}px;height:${s}px;animation-duration:${2.2+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s">${heart.replace("C",c)}</i>`;
+  }
+  box.innerHTML=html; setTimeout(()=>box.innerHTML="",4800);
+}
+}
+</script>
+</body>
+</html>
